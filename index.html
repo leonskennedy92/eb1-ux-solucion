@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoPunto - Puntos de Acopio de Residuos Plásticos</title>
+  <style>
+    /* ==========================================================================
+       SISTEMA DE DISEÑO Y PALETA ESTRICTA (60 - 30 - 10)
+       - 60% Fondo dominante: #F9FAFB
+       - 30% Estructura, superficies y textos: #1E3A5F
+       - 10% Acento / Botones principales: #10B981
+       ========================================================================== */
+    :root {
+      --bg-main: #F9FAFB;        /* 60% */
+      --primary-dark: #1E3A5F;   /* 30% */
+      --accent-green: #10B981;   /* 10% */
+      
+      /* Variaciones sutiles derivadas exclusivamente de la paleta base */
+      --surface-white: #FFFFFF;
+      --border-subtle: rgba(30, 58, 95, 0.14);
+      --text-muted: rgba(30, 58, 95, 0.72);
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --dark-soft: rgba(30, 58, 95, 0.08);
+      
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --shadow-card: 0 4px 12px rgba(30, 58, 95, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-main);
+      color: var(--primary-dark);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* ==========================================================================
+       CONTENEDOR PRINCIPAL: MARCO MÓVIL 390PX CENTRADO + ADAPTABILIDAD WEB
+       ========================================================================== */
+    .app-shell {
+      width: 100%;
+      max-width: 390px;
+      min-height: 100vh;
+      background-color: var(--bg-main);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-bottom: 84px; /* Espacio reservado para la navegación inferior */
+    }
+
+    /* En pantallas de escritorio se enmarca como dispositivo móvil limpio y adaptable */
+    @media (min-width: 480px) {
+      body {
+        padding: 24px 16px;
+        background-color: #EEF2F6; /* Tono neutro suave fuera del marco */
+      }
+
+      .app-shell {
+        min-height: 812px;
+        max-height: 860px;
+        border: 2px solid var(--border-subtle);
+        border-radius: 32px;
+        box-shadow: 0 20px 45px rgba(30, 58, 95, 0.12);
+        overflow: hidden;
+      }
+    }
+
+    /* Adaptación a vista web amplia si la ventana supera 960px */
+    @media (min-width: 960px) {
+      .app-shell {
+        max-width: 840px;
+        min-height: 760px;
+        max-height: none;
+        border-radius: 24px;
+      }
+    }
+
+    /* ==========================================================================
+       ENCABEZADOS Y ESTRUCTURA DE VISTAS
+       ========================================================================== */
+    .view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 20px 18px 24px;
+      overflow-y: auto;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .app-header {
+      margin-bottom: 18px;
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--primary-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: var(--accent-green);
+      display: inline-block;
+    }
+
+    .header-subtitle {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+    }
+
+    /* ==========================================================================
+       TARJETAS Y COMPONENTES UI
+       ========================================================================== */
+    .hero-card {
+      background-color: var(--primary-dark);
+      color: var(--bg-main);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .hero-card h2 {
+      color: var(--bg-main);
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .hero-card p {
+      font-size: 0.9rem;
+      color: rgba(249, 250, 251, 0.85);
+      margin-bottom: 16px;
+    }
+
+    .location-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .location-input {
+      flex: 1;
+      height: 48px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(249, 250, 251, 0.25);
+      background-color: rgba(249, 250, 251, 0.12);
+      color: var(--bg-main);
+      padding: 0 14px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .location-input::placeholder {
+      color: rgba(249, 250, 251, 0.65);
+    }
+
+    .location-input:focus {
+      outline: 2px solid var(--accent-green);
+      background-color: rgba(249, 250, 251, 0.18);
+    }
+
+    .btn-location {
+      height: 48px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      border: none;
+      background-color: var(--accent-green);
+      color: var(--surface-white);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+
+    .btn-location:active {
+      opacity: 0.85;
+    }
+
+    /* Botón Principal Verde (56px de alto exigido) */
+    .btn-primary-green {
+      width: 100%;
+      height: 56px;
+      min-height: 56px;
+      border: none;
+      border-radius: var(--radius-md);
+      background-color: var(--accent-green);
+      color: var(--surface-white);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+      transition: transform 0.1s ease, filter 0.15s ease;
+      margin-top: auto;
+    }
+
+    .btn-primary-green:hover {
+      filter: brightness(0.96);
+    }
+
+    .btn-primary-green:active {
+      transform: scale(0.99);
+    }
+
+    /* Lista de tarjetas de puntos de acopio */
+    .points-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 960px) {
+      .points-list {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .point-card {
+      background-color: var(--surface-white);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .point-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .point-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .point-address {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Indicadores de disponibilidad */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .badge.available {
+      background-color: var(--green-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--accent-green);
+    }
+
+    .badge.available .badge-dot {
+      background-color: var(--accent-green);
+    }
+
+    .badge.unavailable {
+      background-color: var(--dark-soft);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .badge.unavailable .badge-dot {
+      background-color: var(--primary-dark);
+      opacity: 0.55;
+    }
+
+    /* Botón secundario táctil (>= 48px de alto) */
+    .btn-outline-detail {
+      width: 100%;
+      height: 48px;
+      min-height: 48px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--primary-dark);
+      background-color: transparent;
+      color: var(--primary-dark);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .btn-outline-detail:hover {
+      background-color: var(--primary-dark);
+      color: var(--bg-main);
+    }
+
+    /* ==========================================================================
+       VISTA 2: BÚSQUEDA Y FILTROS
+       ========================================================================== */
+    .search-box {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 50px;
+      padding: 0 16px 0 42px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-subtle);
+      background-color: var(--surface-white);
+      color: var(--primary-dark);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary-dark);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .filter-btn {
+      flex: 1;
+      height: 48px;
+      min-height: 48px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-subtle);
+      background-color: var(--surface-white);
+      color: var(--primary-dark);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn.active {
+      background-color: var(--primary-dark);
+      color: var(--bg-main);
+      border-color: var(--primary-dark);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      background-color: var(--surface-white);
+      border-radius: var(--radius-lg);
+      border: 1.5px dashed var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* ==========================================================================
+       VISTA 3: DETALLE DEL PUNTO
+       ========================================================================== */
+    .detail-card {
+      background-color: var(--surface-white);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .status-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .status-banner.available {
+      background-color: var(--green-soft);
+      border: 1.5px solid var(--accent-green);
+      color: var(--primary-dark);
+    }
+
+    .status-banner.unavailable {
+      background-color: var(--dark-soft);
+      border: 1.5px solid var(--border-subtle);
+      color: var(--primary-dark);
+    }
+
+    .detail-section {
+      margin-bottom: 18px;
+    }
+
+    .detail-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .detail-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .detail-text {
+      font-size: 0.96rem;
+      color: var(--primary-dark);
+    }
+
+    .plastic-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .plastic-tag {
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-main);
+      border: 1.5px solid var(--primary-dark);
+      color: var(--primary-dark);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       BARRA DE NAVEGACIÓN INFERIOR (PESTAÑAS TÁCTILES >= 48PX)
+       ========================================================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 390px;
+      height: 68px;
+      background-color: var(--surface-white);
+      border-top: 1.5px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 6px 10px;
+      z-index: 100;
+    }
+
+    @media (min-width: 480px) {
+      .bottom-nav {
+        position: absolute;
+        max-width: 100%;
+      }
+    }
+
+    .nav-tab {
+      flex: 1;
+      height: 52px;
+      min-height: 48px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: color 0.15s, background-color 0.15s;
+    }
+
+    .nav-tab.active {
+      color: var(--primary-dark);
+      background-color: var(--dark-soft);
+    }
+
+    .nav-tab.active svg {
+      stroke: var(--accent-green);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="app-shell">
+
+    <!-- ========================================================================
+         VISTA 1: PANTALLA INICIO
+         ======================================================================== -->
+    <section id="view-home" class="view active" aria-labelledby="home-title">
+      <header class="app-header">
+        <div class="brand-bar">
+          <div class="brand-logo">
+            <span class="brand-dot" aria-hidden="true"></span>
+            <span>EcoPunto</span>
+          </div>
+          <span class="header-subtitle">Reciclaje Urbano</span>
+        </div>
+        <h1 id="home-title">Bienvenido, recicla fácil</h1>
+      </header>
+
+      <!-- Tarjeta principal de búsqueda por ubicación -->
+      <article class="hero-card">
+        <h2>Encuentra un acopio cercano</h2>
+        <p>Ingresa tu distrito, avenida o zona para ubicar centros de recepción de plásticos.</p>
+        <form id="home-location-form" class="location-form">
+          <input 
+            type="text" 
+            id="home-location-input" 
+            class="location-input" 
+            placeholder="Ej. Miraflores, Av. Larco..." 
+            aria-label="Buscar puntos de acopio según ubicación"
+          >
+          <button type="submit" class="btn-location">Buscar</button>
+        </form>
+      </article>
+
+      <!-- Lista central de puntos de acopio disponibles -->
+      <section aria-labelledby="home-list-heading">
+        <h2 id="home-list-heading">Puntos disponibles ahora</h2>
+        <div id="home-available-list" class="points-list">
+          <!-- Renderizado dinámicamente por JS -->
+        </div>
+      </section>
+
+      <!-- Botón principal verde de 56px de alto -->
+      <button type="button" id="btn-go-points" class="btn-primary-green">
+        Ver puntos de acopio
+      </button>
+    </section>
+
+    <!-- ========================================================================
+         VISTA 2: PANTALLA PUNTOS DE ACOPIO
+         ======================================================================== -->
+    <section id="view-points" class="view" aria-labelledby="points-title">
+      <header class="app-header">
+        <span class="header-subtitle">Directorio activo</span>
+        <h1 id="points-title">Puntos de acopio</h1>
+      </header>
+
+      <!-- Barra de búsqueda por nombre o dirección -->
+      <div class="search-box">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input 
+          type="search" 
+          id="points-search-input" 
+          class="search-input" 
+          placeholder="Buscar por nombre o dirección..." 
+          aria-label="Buscar establecimientos por nombre o dirección"
+        >
+      </div>
+
+      <!-- Filtros de disponibilidad -->
+      <div class="filter-group" role="group" aria-label="Filtrar por disponibilidad">
+        <button type="button" class="filter-btn active" data-filter="all">Todos</button>
+        <button type="button" class="filter-btn" data-filter="available">Disponibles</button>
+        <button type="button" class="filter-btn" data-filter="unavailable">No disponibles</button>
+      </div>
+
+      <!-- Lista de tarjetas de establecimientos -->
+      <div id="points-catalog-list" class="points-list">
+        <!-- Renderizado dinámicamente por JS -->
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         VISTA 3: PANTALLA DETALLE DEL PUNTO
+         ======================================================================== -->
+    <section id="view-detail" class="view" aria-labelledby="detail-title">
+      <header class="app-header">
+        <span class="header-subtitle">Ficha del establecimiento</span>
+        <h1 id="detail-title">Nombre del establecimiento</h1>
+      </header>
+
+      <article class="detail-card">
+        <!-- Indicador destacado de disponibilidad -->
+        <div id="detail-status-banner" class="status-banner available" role="status">
+          <span class="badge-dot" aria-hidden="true"></span>
+          <span id="detail-status-text">Disponible para recibir residuos plásticos</span>
+        </div>
+
+        <div class="detail-section">
+          <div class="detail-label">Dirección</div>
+          <p id="detail-address" class="detail-text">Av. Ejemplo 123</p>
+        </div>
+
+        <div class="detail-section">
+          <div class="detail-label">Descripción del punto</div>
+          <p id="detail-description" class="detail-text">Descripción del centro.</p>
+        </div>
+
+        <div class="detail-section">
+          <div class="detail-label">Tipos de plástico aceptados</div>
+          <div id="detail-plastics" class="plastic-tags">
+            <!-- Etiquetas renderizadas dinámicamente por JS -->
+          </div>
+        </div>
+      </article>
+
+      <!-- Botón principal verde para volver -->
+      <button type="button" id="btn-back-points" class="btn-primary-green">
+        Volver a puntos de acopio
+      </button>
+    </section>
+
+    <!-- ========================================================================
+         NAVEGACIÓN INFERIOR POR PESTAÑAS
+         ======================================================================== -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button type="button" class="nav-tab active" data-target="view-home" aria-current="page">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span>Inicio</span>
+      </button>
+
+      <button type="button" class="nav-tab" data-target="view-points">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+          <circle cx="12" cy="10" r="3"></circle>
+        </svg>
+        <span>Puntos</span>
+      </button>
+
+      <button type="button" class="nav-tab" data-target="view-detail">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <span>Detalle</span>
+      </button>
+    </nav>
+
+  </main>
+
+  <script>
+    // ==========================================================================
+    // DATOS DE EJEMPLO DE ESTABLECIMIENTOS
+    // ==========================================================================
+    const COLLECTION_POINTS = [
+      {
+        id: 1,
+        name: "EcoEstación Parque Kennedy",
+        address: "Av. José Larco 450, Miraflores",
+        available: true,
+        description: "Módulo municipal de recepción rápida con contenedores diferenciados y pesaje digital para vecinos y visitantes.",
+        plastics: ["PET (Botellas #1)", "HDPE (Envases rígidos #2)", "PP (Tapas y tápers #5)"]
+      },
+      {
+        id: 2,
+        name: "Centro Verde San Borja Sur",
+        address: "Av. Aviación 2890, San Borja",
+        available: true,
+        description: "Punto de acopio comunitario techado con atención asistida de lunes a domingo de 8:00 a.m. a 7:00 p.m.",
+        plastics: ["PET (Botellas #1)", "LDPE (Bolsas limpias #4)", "PP (Envases #5)"]
+      },
+      {
+        id: 3,
+        name: "Punto Limpio Surco Plaza",
+        address: "Jr. Monterrey 170, Santiago de Surco",
+        available: false,
+        description: "Estación ecológica ubicada en el estacionamiento exterior. Actualmente con capacidad completa hasta el próximo recojo.",
+        plastics: ["PET (Botellas #1)", "HDPE (Bidones y frascos #2)"]
+      },
+      {
+        id: 4,
+        name: "ReciclaHub Barranco Cultural",
+        address: "Av. Pedro de Osma 312, Barranco",
+        available: true,
+        description: "Espacio aliado de economía circular que recibe envases plásticos limpios, secos y compactados.",
+        plastics: ["PET (Botellas #1)", "HDPE (#2)", "PP (#5)", "PS (Vasos limpios #6)"]
+      },
+      {
+        id: 5,
+        name: "Estación Ambiental San Isidro",
+        address: "Calle Los Libertadores 520, San Isidro",
+        available: false,
+        description: "Contenedor inteligente temporalmente en mantenimiento preventivo. Reapertura programada mañana a primera hora.",
+        plastics: ["PET (Botellas #1)", "PP (Tapas plásticas #5)"]
+      }
+    ];
+
+    // ==========================================================================
+    // ESTADO DE LA APLICACIÓN
+    // ==========================================================================
+    let state = {
+      currentView: "view-home",
+      searchQuery: "",
+      statusFilter: "all",
+      selectedPointId: COLLECTION_POINTS[0].id
+    };
+
+    // ==========================================================================
+    // REFERENCIAS AL DOM
+    // ==========================================================================
+    const views = document.querySelectorAll(".view");
+    const navTabs = document.querySelectorAll(".nav-tab");
+    const homeAvailableList = document.getElementById("home-available-list");
+    const pointsCatalogList = document.getElementById("points-catalog-list");
+    const pointsSearchInput = document.getElementById("points-search-input");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+
+    // ==========================================================================
+    // FUNCIONES DE NAVEGACIÓN ENTRE VISTAS
+    // ==========================================================================
+    function navigateTo(viewId) {
+      state.currentView = viewId;
+
+      views.forEach(view => {
+        view.classList.toggle("active", view.id === viewId);
+      });
+
+      navTabs.forEach(tab => {
+        const isActive = tab.dataset.target === viewId;
+        tab.classList.toggle("active", isActive);
+        if (isActive) {
+          tab.setAttribute("aria-current", "page");
+        } else {
+          tab.removeAttribute("aria-current");
+        }
+      });
+
+      // Scroll superior suave al cambiar de vista
+      const activeSection = document.getElementById(viewId);
+      if (activeSection) activeSection.scrollTop = 0;
+    }
+
+    function openPointDetail(pointId) {
+      state.selectedPointId = pointId;
+      renderDetailView();
+      navigateTo("view-detail");
+    }
+
+    // ==========================================================================
+    // FUNCIONES DE RENDERIZADO
+    // ==========================================================================
+    function createPointCardHTML(point, includeDetailButton = false) {
+      const statusClass = point.available ? "available" : "unavailable";
+      const statusLabel = point.available ? "Disponible" : "No disponible";
+
+      return `
+        <article class="point-card">
+          <div class="point-card-header">
+            <h3 class="point-name">${point.name}</h3>
+            <span class="badge ${statusClass}">
+              <span class="badge-dot" aria-hidden="true"></span>
+              ${statusLabel}
+            </span>
+          </div>
+          <p class="point-address">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span>${point.address}</span>
+          </p>
+          ${includeDetailButton ? `
+            <button type="button" class="btn-outline-detail" onclick="openPointDetail(${point.id})">
+              Consultar detalles
+            </button>
+          ` : ""}
+        </article>
+      `;
+    }
+
+    function renderHomeAvailablePoints() {
+      const availablePoints = COLLECTION_POINTS.filter(p => p.available);
+      homeAvailableList.innerHTML = availablePoints
+        .map(point => createPointCardHTML(point, false))
+        .join("");
+    }
+
+    function renderPointsCatalog() {
+      const query = state.searchQuery.trim().toLowerCase();
+
+      const filtered = COLLECTION_POINTS.filter(point => {
+        const matchesText =
+          point.name.toLowerCase().includes(query) ||
+          point.address.toLowerCase().includes(query);
+
+        const matchesStatus =
+          state.statusFilter === "all" ||
+          (state.statusFilter === "available" && point.available) ||
+          (state.statusFilter === "unavailable" && !point.available);
+
+        return matchesText && matchesStatus;
+      });
+
+      if (filtered.length === 0) {
+        pointsCatalogList.innerHTML = `
+          <div class="empty-state">
+            No se encontraron puntos de acopio con los criterios seleccionados.
+          </div>
+        `;
+        return;
+      }
+
+      pointsCatalogList.innerHTML = filtered
+        .map(point => createPointCardHTML(point, true))
+        .join("");
+    }
+
+    function renderDetailView() {
+      const point = COLLECTION_POINTS.find(p => p.id === state.selectedPointId) || COLLECTION_POINTS[0];
+
+      document.getElementById("detail-title").textContent = point.name;
+      document.getElementById("detail-address").textContent = point.address;
+      document.getElementById("detail-description").textContent = point.description;
+
+      const statusBanner = document.getElementById("detail-status-banner");
+      const statusText = document.getElementById("detail-status-text");
+
+      statusBanner.className = `status-banner ${point.available ? "available" : "unavailable"}`;
+      statusText.textContent = point.available
+        ? "Disponible — Recibiendo residuos plásticos"
+        : "No disponible — Capacidad temporalmente llena";
+
+      const plasticsContainer = document.getElementById("detail-plastics");
+      plasticsContainer.innerHTML = point.plastics
+        .map(plastic => `<span class="plastic-tag">${plastic}</span>`)
+        .join("");
+    }
+
+    // ==========================================================================
+    // EVENTOS E INTERACCIONES
+    // ==========================================================================
+    // Navegación inferior
+    navTabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        if (tab.dataset.target === "view-detail") {
+          renderDetailView();
+        }
+        navigateTo(tab.dataset.target);
+      });
+    });
+
+    // Botón principal Vista 1 -> Vista 2
+    document.getElementById("btn-go-points").addEventListener("click", () => {
+      navigateTo("view-points");
+    });
+
+    // Formulario de ubicación en Vista 1 -> Filtra y navega a Vista 2
+    document.getElementById("home-location-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const locationValue = document.getElementById("home-location-input").value;
+      state.searchQuery = locationValue;
+      pointsSearchInput.value = locationValue;
+      renderPointsCatalog();
+      navigateTo("view-points");
+    });
+
+    // Búsqueda en tiempo real en Vista 2
+    pointsSearchInput.addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      renderPointsCatalog();
+    });
+
+    // Botones de filtro en Vista 2
+    filterButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.statusFilter = btn.dataset.filter;
+        renderPointsCatalog();
+      });
+    });
+
+    // Botón principal Vista 3 -> Vista 2
+    document.getElementById("btn-back-points").addEventListener("click", () => {
+      navigateTo("view-points");
+    });
+
+    // Inicialización de vistas
+    renderHomeAvailablePoints();
+    renderPointsCatalog();
+    renderDetailView();
+  </script>
+</body>
+</html>
